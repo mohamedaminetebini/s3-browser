@@ -30,6 +30,12 @@ jobs:
       - run: cargo build --release --locked
       - run: cargo install --locked --git https://github.com/anomalyco/rune --rev be20cf71678a4cc1f1707ab4b9d2d27d3c920249 rune-cli
       - run: rune bundle --bin-path ${{ matrix.program }} --format ${{ matrix.formats }} -o dist && rm dist/*.json
+      # Rune's package doesn't list its folders, so it fails where they don't exist yet. dpkg-deb adds them.
+      - if: runner.os == 'Linux'
+        run: |
+          dpkg-deb -R dist/*.deb package
+          dpkg-deb --root-owner-group -Zxz -b package dist/*.deb
+          docker run --rm -v "$PWD/dist:/dist:ro" ubuntu:22.04 sh -c 'dpkg -i /dist/*.deb && test -x /usr/bin/s3-browser'
       - uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ runner.os }}
