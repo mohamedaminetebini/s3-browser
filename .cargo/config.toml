@@ -1,0 +1,7 @@
+# Same setting as in main(), for `cargo test`.
+[env]
+RUNE_PAINT_KEEP = "0"
+
+# The Windows program must also start on PCs without the Visual C++ runtime.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
